@@ -3,15 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <!-- Mencegah WebView APK menyimpan cache lama -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>CBT SMPN 52 - Portal Ujian</title>
+  <title>CBT SMPN 52 - Portal Utama</title>
 
   <style>
     :root {
-      /* Warna default sebelum data dari server/cloud dimuat */
       --primary-color: #1e40af;
       --bg-color: #f1f5f9;
       --card-bg: #ffffff;
@@ -52,25 +50,25 @@
       letter-spacing: 0.5px;
     }
 
-    /* Tombol Keluar Aplikasi */
-    .btn-exit {
+    /* Tombol Exit di Pojok Kanan Atas */
+    .btn-exit-top {
       background-color: #dc2626;
       color: #ffffff;
       border: none;
       padding: 8px 14px;
       border-radius: 6px;
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
     }
 
-    .btn-exit:active {
+    .btn-exit-top:active {
       background-color: #b91c1c;
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     /* Konten Utama */
@@ -82,83 +80,107 @@
       padding: 20px;
     }
 
-    .login-card {
+    .portal-card {
       background-color: var(--card-bg);
       width: 100%;
-      max-width: 400px;
-      padding: 28px 24px;
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-      border-top: 5px solid var(--primary-color);
+      max-width: 420px;
+      padding: 30px 24px;
+      border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+      border-top: 6px solid var(--primary-color);
+      text-align: center;
       transition: border-color 0.3s ease;
     }
 
-    .login-card h2 {
-      text-align: center;
-      margin-bottom: 6px;
+    .portal-card h1 {
+      font-size: 1.35rem;
       color: var(--primary-color);
+      margin-bottom: 6px;
+      transition: color 0.3s ease;
     }
 
-    .login-card p.subtitle {
-      text-align: center;
-      font-size: 0.85rem;
-      color: #64748b;
+    .portal-card p.desc {
+      font-size: 0.9rem;
+      color: #475569;
+      margin-bottom: 20px;
+    }
+
+    .info-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.83rem;
+      color: #334155;
+      text-align: left;
       margin-bottom: 22px;
     }
 
-    .form-group {
-      margin-bottom: 16px;
+    .info-box ul {
+      padding-left: 18px;
+      margin-top: 4px;
     }
 
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 6px;
+    .info-box li {
+      margin-bottom: 4px;
     }
 
-    .form-group input {
+    /* Grup Tombol Aksi Utama */
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-start {
       width: 100%;
-      padding: 11px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .form-group input:focus {
-      border-color: var(--primary-color);
-    }
-
-    .btn-login {
-      width: 100%;
-      padding: 12px;
+      padding: 14px;
       background-color: var(--primary-color);
       color: #ffffff;
       border: none;
       border-radius: 8px;
       font-size: 1rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      margin-top: 6px;
-      transition: background-color 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: background-color 0.3s ease, transform 0.1s ease;
     }
 
-    .btn-login:active {
-      opacity: 0.9;
+    .btn-start:active {
+      transform: scale(0.98);
+      opacity: 0.92;
     }
 
-    /* Panel Admin Ganti Warna (Opsional / Khusus Admin) */
+    /* Tombol Logout / Exit APK di Kartu Utama */
+    .btn-exit-main {
+      width: 100%;
+      padding: 12px;
+      background-color: #fee2e2;
+      color: #b91c1c;
+      border: 1.5px solid #fca5a5;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-exit-main:active {
+      background-color: #fecaca;
+      transform: scale(0.98);
+    }
+
+    /* Panel Admin Ganti Warna */
     .admin-panel {
       margin-top: 24px;
-      padding-top: 16px;
+      padding-top: 14px;
       border-top: 1px dashed #cbd5e1;
       text-align: center;
     }
 
     .admin-panel summary {
-      font-size: 0.8rem;
-      color: #64748b;
+      font-size: 0.78rem;
+      color: #94a3b8;
       cursor: pointer;
       user-select: none;
     }
@@ -173,8 +195,8 @@
     }
 
     .color-controls input[type="color"] {
-      width: 42px;
-      height: 36px;
+      width: 40px;
+      height: 34px;
       border: none;
       cursor: pointer;
       background: none;
@@ -200,37 +222,42 @@
 </head>
 <body>
 
-  <!-- HEADER + TOMBOL KELUAR APK -->
+  <!-- HEADER + TOMBOL EXIT -->
   <header>
     <div class="brand">CBT SMPN 52</div>
-    <button type="button" class="btn-exit" onclick="keluarAplikasi()">
-      <span>&#x2715;</span> Keluar APK
+    <button type="button" class="btn-exit-top" onclick="keluarAplikasi()">
+      &#x2715; EXIT APK
     </button>
   </header>
 
-  <!-- HALAMAN UTAMA LOGIN UJIAN -->
+  <!-- KONTEN UTAMA FRONTEND -->
   <main>
-    <div class="login-card">
-      <h2>Login Peserta Ujian</h2>
-      <p class="subtitle">Silakan masukkan username &amp; password ujian</p>
+    <div class="portal-card">
+      <h1>Portal Ujian SMPN 52</h1>
+      <p class="desc">Sistem Ujian Berbasis Komputer (CBT)</p>
 
-      <form id="loginForm" onsubmit="prosesLogin(event)">
-        <div class="form-group">
-          <label for="username">Username / NISN</label>
-          <input type="text" id="username" placeholder="Masukkan Username" required />
-        </div>
+      <div class="info-box">
+        <strong>Alur Penggunaan Aplikasi:</strong>
+        <ul>
+          <li>Tekan <b>Masuk Ujian</b> untuk membuka halaman login siswa.</li>
+          <li>Setelah selesai mengerjakan, tekan <b>Logout</b> di halaman ujian.</li>
+          <li>Tekan tombol <b>Logout / Keluar APK</b> di bawah untuk menutup aplikasi.</li>
+        </ul>
+      </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" id="password" placeholder="Masukkan Password" required />
-        </div>
+      <div class="action-buttons">
+        <button type="button" class="btn-start" onclick="masukKeUjian()">
+          MASUK UJIAN &rarr;
+        </button>
 
-        <button type="submit" class="btn-login">MASUK UJIAN</button>
-      </form>
+        <button type="button" class="btn-exit-main" onclick="keluarAplikasi()">
+          LOGOUT / KELUAR DARI APK
+        </button>
+      </div>
 
-      <!-- PANEL PENGATURAN WARNA REAL-TIME (ADMIN) -->
+      <!-- PANEL ADMIN GANTI WARNA REAL-TIME -->
       <details class="admin-panel">
-        <summary>Pengaturan Tema Warna (Admin)</summary>
+        <summary>Pengaturan Warna Tema (Admin)</summary>
         <div class="color-controls">
           <label for="pickerPrimary" style="font-size:0.8rem;">Utama:</label>
           <input type="color" id="pickerPrimary" value="#1e40af" />
@@ -248,18 +275,14 @@
   </main>
 
   <footer>
-    &copy; 2026 CBT SMPN 52 - Sistem Ujian Berbasis Komputer
+    &copy; 2026 CBT SMPN 52
   </footer>
 
-  <!-- FIREBASE SDK UNTUK SINKRONISASI WARNA REAL-TIME KE SEMUA HP SISWA -->
+  <!-- FIREBASE SYNC WARNA (OPSIONAL - ISI JIKA INGIN GANTI WARNA OTOMATIS KE SEMUA HP) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // =========================================================================
-    // GANTI KONFIGURASI DI BAWAH INI DENGAN PROJECT FIREBASE ANDA SENDIRI
-    // (Buat gratis di https://console.firebase.google.com -> Realtime Database)
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "ISI_API_KEY_FIREBASE_ANDA",
       authDomain: "PROJECT_ID.firebaseapp.com",
@@ -270,7 +293,6 @@
       appId: "APP_ID"
     };
 
-    // Terapkan warna ke tampilan CSS
     function terapkanTema(primary, bg) {
       if (primary) {
         document.documentElement.style.setProperty('--primary-color', primary);
@@ -285,4 +307,60 @@
     try {
       const app = initializeApp(firebaseConfig);
       const db = getDatabase(app);
-      const temaRef = ref(db, 'pengaturan
+      const temaRef = ref(db, 'pengaturan_cbt/tema');
+
+      onValue(temaRef, (snapshot) => {
+        const data = snapshot.val();
+        if (data) terapkanTema(data.primaryColor, data.bgColor);
+      });
+
+      window.simpanWarnaKeCloud = function () {
+        const primary = document.getElementById('pickerPrimary').value;
+        const bg = document.getElementById('pickerBg').value;
+        set(temaRef, { primaryColor: primary, bgColor: bg, updatedAt: Date.now() })
+          .then(() => {
+            document.getElementById('statusSync').innerText = "Berhasil! Warna berubah di semua HP siswa.";
+          })
+          .catch((err) => alert("Cek konfigurasi Firebase: " + err.message));
+      };
+    } catch (e) {
+      console.warn("Firebase belum diisi:", e);
+    }
+  </script>
+
+  <!-- SCRIPT NAVIGASI & EXIT APK -->
+  <script>
+    function masukKeUjian() {
+      window.location.href = "https://irfan135795.github.io/CBT-SMPN-52-FULLNAME-SISWA/";
+    }
+
+    function keluarAplikasi() {
+      if (!confirm("Yakin ingin keluar dan menutup aplikasi CBT?")) return;
+
+      // 1. Cordova / Capacitor
+      if (navigator.app && typeof navigator.app.exitApp === "function") {
+        navigator.app.exitApp();
+        return;
+      }
+      // 2. Android Studio WebView Interface
+      if (typeof Android !== "undefined" && typeof Android.closeApp === "function") {
+        Android.closeApp();
+        return;
+      }
+      // 3. Kodular / MIT App Inventor
+      if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") {
+        window.AppInventor.setWebViewString("EXIT_APP");
+        return;
+      }
+
+      // 4. WebView / Browser Standar
+      window.open('', '_self', '');
+      window.close();
+      setTimeout(function () {
+        window.location.href = "about:blank";
+      }, 300);
+    }
+  </script>
+
+</body>
+</html>
