@@ -1,13 +1,288 @@
-<button onclick="keluarAplikasi()" style="background:#dc2626; color:white; padding:8px 16px; border:none; border-radius:6px;">
-  Keluar Aplikasi
-</button>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- Mencegah WebView APK menyimpan cache lama -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>CBT SMPN 52 - Portal Ujian</title>
 
-<script>
-function keluarAplikasi() {
-  if (confirm("Yakin ingin keluar dari aplikasi ujian?")) {
-    window.close();
-    // Cadangan jika WebView memblokir window.close():
-    window.location.href = "about:blank"; 
-  }
-}
-</script>
+  <style>
+    :root {
+      /* Warna default sebelum data dari server/cloud dimuat */
+      --primary-color: #1e40af;
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-color: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s ease;
+    }
+
+    /* Header / Navbar */
+    header {
+      background-color: var(--primary-color);
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      transition: background-color 0.3s ease;
+    }
+
+    .brand {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    /* Tombol Keluar Aplikasi */
+    .btn-exit {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-exit:active {
+      background-color: #b91c1c;
+      transform: scale(0.97);
+    }
+
+    /* Konten Utama */
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background-color: var(--card-bg);
+      width: 100%;
+      max-width: 400px;
+      padding: 28px 24px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      border-top: 5px solid var(--primary-color);
+      transition: border-color 0.3s ease;
+    }
+
+    .login-card h2 {
+      text-align: center;
+      margin-bottom: 6px;
+      color: var(--primary-color);
+    }
+
+    .login-card p.subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary-color);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--primary-color);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-login:active {
+      opacity: 0.9;
+    }
+
+    /* Panel Admin Ganti Warna (Opsional / Khusus Admin) */
+    .admin-panel {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px dashed #cbd5e1;
+      text-align: center;
+    }
+
+    .admin-panel summary {
+      font-size: 0.8rem;
+      color: #64748b;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .color-controls {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-controls input[type="color"] {
+      width: 42px;
+      height: 36px;
+      border: none;
+      cursor: pointer;
+      background: none;
+    }
+
+    .btn-save-color {
+      background-color: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER + TOMBOL KELUAR APK -->
+  <header>
+    <div class="brand">CBT SMPN 52</div>
+    <button type="button" class="btn-exit" onclick="keluarAplikasi()">
+      <span>&#x2715;</span> Keluar APK
+    </button>
+  </header>
+
+  <!-- HALAMAN UTAMA LOGIN UJIAN -->
+  <main>
+    <div class="login-card">
+      <h2>Login Peserta Ujian</h2>
+      <p class="subtitle">Silakan masukkan username &amp; password ujian</p>
+
+      <form id="loginForm" onsubmit="prosesLogin(event)">
+        <div class="form-group">
+          <label for="username">Username / NISN</label>
+          <input type="text" id="username" placeholder="Masukkan Username" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Masukkan Password" required />
+        </div>
+
+        <button type="submit" class="btn-login">MASUK UJIAN</button>
+      </form>
+
+      <!-- PANEL PENGATURAN WARNA REAL-TIME (ADMIN) -->
+      <details class="admin-panel">
+        <summary>Pengaturan Tema Warna (Admin)</summary>
+        <div class="color-controls">
+          <label for="pickerPrimary" style="font-size:0.8rem;">Utama:</label>
+          <input type="color" id="pickerPrimary" value="#1e40af" />
+
+          <label for="pickerBg" style="font-size:0.8rem;">Latar:</label>
+          <input type="color" id="pickerBg" value="#f1f5f9" />
+
+          <button type="button" class="btn-save-color" onclick="simpanWarnaKeCloud()">
+            Simpan ke Semua HP
+          </button>
+        </div>
+        <p id="statusSync" style="font-size:0.75rem; color:#16a34a; margin-top:8px;"></p>
+      </details>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 CBT SMPN 52 - Sistem Ujian Berbasis Komputer
+  </footer>
+
+  <!-- FIREBASE SDK UNTUK SINKRONISASI WARNA REAL-TIME KE SEMUA HP SISWA -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // =========================================================================
+    // GANTI KONFIGURASI DI BAWAH INI DENGAN PROJECT FIREBASE ANDA SENDIRI
+    // (Buat gratis di https://console.firebase.google.com -> Realtime Database)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "ISI_API_KEY_FIREBASE_ANDA",
+      authDomain: "PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "PROJECT_ID",
+      storageBucket: "PROJECT_ID.appspot.com",
+      messagingSenderId: "SENDER_ID",
+      appId: "APP_ID"
+    };
+
+    // Terapkan warna ke tampilan CSS
+    function terapkanTema(primary, bg) {
+      if (primary) {
+        document.documentElement.style.setProperty('--primary-color', primary);
+        document.getElementById('pickerPrimary').value = primary;
+      }
+      if (bg) {
+        document.documentElement.style.setProperty('--bg-color', bg);
+        document.getElementById('pickerBg').value = bg;
+      }
+    }
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const temaRef = ref(db, 'pengaturan
