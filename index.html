@@ -49,12 +49,26 @@
       }
       .nav-links {
         display: flex;
-        gap: 20px;
+        align-items: center;
+        gap: 16px;
       }
       .nav a {
         text-decoration: none;
         color: #333;
         font-weight: 500;
+      }
+      .btn-toggle-admin {
+        background: #f1f3f5;
+        border: 1px solid #ccc;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        color: #333;
+      }
+      .btn-toggle-admin:hover {
+        background: #e2e6ea;
       }
       .hero {
         min-height: 26vh;
@@ -222,6 +236,7 @@
         </div>
         <div class="nav-links">
           <a href="#jadwal">Jadwal Ujian</a>
+          <button type="button" class="btn-toggle-admin" onclick="bukaTutupAdmin()">⚙️ Admin</button>
         </div>
       </div>
     </nav>
@@ -287,4 +302,227 @@
             <div style="display: flex; gap: 10px;">
               <div style="flex: 1;">
                 <label>Warna Tombol:</label>
-                <input type="color" id="set-warna-utama" oninput="updateIdentitas
+                <input type="color" id="set-warna-utama" oninput="updateIdentitas()" />
+              </div>
+              <div style="flex: 1;">
+                <label>Warna Banner:</label>
+                <input type="color" id="set-warna-hero" oninput="updateIdentitas()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- INPUT UPLOAD LOGO SEKOLAH -->
+          <div class="logo-upload-box">
+            <label>Upload Logo Sekolah (PNG / JPG):</label>
+            <div class="logo-preview-row">
+              <div style="flex: 1; min-width: 220px; max-width: 340px;">
+                <input type="file" id="set-logo-file" accept="image/png, image/jpeg, image/webp" onchange="prosesUploadLogo(event)" />
+              </div>
+              <img id="preview-logo-admin" src="" alt="Preview Logo" />
+              <button
+                type="button"
+                id="btn-hapus-logo"
+                class="btn-kecil"
+                style="background: #dc3545; display: none;"
+                onclick="hapusLogo()"
+              >
+                🗑️ Hapus Logo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. KELOLA MAPEL & LINK -->
+        <h4 style="margin-bottom: 10px;">3. Kelola Mata Pelajaran & Link Soal</h4>
+        <div id="daftar-editor-mapel"></div>
+
+        <button
+          type="button"
+          onclick="tambahMapelBaru()"
+          class="btn-kecil"
+          style="background: #0d6efd; padding: 10px 16px; margin-bottom: 18px;"
+        >
+          ➕ Tambah Mata Pelajaran Baru
+        </button>
+        <br />
+
+        <button
+          type="button"
+          id="btnSimpan"
+          onclick="simpanKeGitHub()"
+          class="btn-kecil"
+          style="background: #198754; font-size: 1rem; padding: 12px 24px;"
+        >
+          💾 Simpan & Publikasikan ke Siswa
+        </button>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container" id="tampil-footer">Portal Ujian Digital</div>
+    </footer>
+
+    <script>
+      let appData = {
+        pengaturan: {
+          sekolah: 'SMPN 52 BEKASI',
+          judul: 'PSAS Genap',
+          subjudul: 'Penilaian Sumatif Akhir Semester',
+          warnaUtama: '#f37021',
+          warnaHero: '#fff4e0',
+          logo: ''
+        },
+        jadwal: [
+          {
+            kategori: 'sekarang',
+            mapel: 'Pendidikan Agama',
+            tombol: [
+              { label: 'Islam', url: '' },
+              { label: 'Kristen', url: '' }
+            ]
+          },
+          {
+            kategori: 'sekarang',
+            mapel: 'Pendidikan Pancasila',
+            tombol: [
+              { label: 'Kelas 7', url: '' },
+              { label: 'Kelas 8', url: '' },
+              { label: 'Kelas 9', url: '' }
+            ]
+          }
+        ]
+      };
+
+      const isAdminParam = new URLSearchParams(window.location.search).get('admin') === '1';
+
+      function inisialisasiFormGitHub() {
+        const hostParts = window.location.hostname.split('.');
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        const autoUser = hostParts[1] === 'github' ? hostParts[0] : 'irfan135795';
+        const autoRepo = (hostParts[1] === 'github' && pathParts[0]) ? pathParts[0] : 'apk-cbt-smpn-52-fullname';
+
+        document.getElementById('gh-user').value = localStorage.getItem('gh_user') || autoUser;
+        document.getElementById('gh-repo').value = localStorage.getItem('gh_repo') || autoRepo;
+        document.getElementById('gh-token').value = localStorage.getItem('gh_token') || '';
+      }
+
+      function bukaTutupAdmin() {
+        const panel = document.getElementById('panelAdmin');
+        const sedangTerbuka = panel.style.display === 'block';
+        if (sedangTerbuka) {
+          panel.style.display = 'none';
+        } else {
+          panel.style.display = 'block';
+          inisialisasiFormGitHub();
+          renderEditorAdmin();
+          panel.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+
+      if (isAdminParam) {
+        document.getElementById('panelAdmin').style.display = 'block';
+        inisialisasiFormGitHub();
+      }
+
+      // 1. Muat data dari links.json (tetap fallback ke data bawaan jika dibuka offline/preview)
+      async function muatData() {
+        try {
+          const res = await fetch(`links.json?t=${Date.now()}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.pengaturan) appData.pengaturan = { ...appData.pengaturan, ...data.pengaturan };
+            if (data.jadwal) appData.jadwal = data.jadwal;
+          }
+        } catch (err) {
+          console.warn('Mode preview lokal / links.json belum dimuat, memakai data bawaan.');
+        } finally {
+          renderTampilanSiswa();
+          renderEditorAdmin();
+        }
+      }
+
+      // 2. Terapkan identitas, logo, & render tombol siswa
+      function renderTampilanSiswa() {
+        const p = appData.pengaturan;
+        document.getElementById('page-title').innerText = `${p.judul} - ${p.sekolah}`;
+        document.getElementById('tampil-sekolah').innerText = p.sekolah;
+        document.getElementById('tampil-judul').innerText = p.judul;
+        document.getElementById('tampil-subjudul').innerText = p.subjudul;
+        document.getElementById('tampil-footer').innerText = `© ${new Date().getFullYear()} ${p.sekolah}`;
+
+        // Render logo di navigasi dan hero banner
+        const logoNav = document.getElementById('tampil-logo-nav');
+        const logoHero = document.getElementById('tampil-logo-hero');
+        if (p.logo && p.logo.trim() !== '') {
+          logoNav.src = p.logo;
+          logoNav.style.display = 'block';
+          logoHero.src = p.logo;
+          logoHero.style.display = 'block';
+        } else {
+          logoNav.style.display = 'none';
+          logoHero.style.display = 'none';
+        }
+
+        document.documentElement.style.setProperty('--warna-utama', p.warnaUtama);
+        document.documentElement.style.setProperty('--warna-hero', p.warnaHero);
+
+        const wadahSekarang = document.getElementById('wadah-sekarang');
+        const wadahBerikutnya = document.getElementById('wadah-berikutnya');
+        wadahSekarang.innerHTML = '';
+        wadahBerikutnya.innerHTML = '';
+
+        appData.jadwal.forEach((item) => {
+          const grup = document.createElement('div');
+          grup.className = 'mapel-group';
+
+          const judulP = document.createElement('p');
+          judulP.className = 'mapel-title';
+          judulP.innerText = item.mapel;
+          grup.appendChild(judulP);
+
+          item.tombol.forEach((t) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn';
+            btn.innerText = t.label;
+            btn.onclick = () => {
+              if (t.url) {
+                const linkValid = t.url.startsWith('http') ? t.url : 'https://' + t.url;
+                window.open(linkValid, '_blank');
+              } else {
+                alert('Link ujian untuk sesi ini belum dibuka oleh panitia.');
+              }
+            };
+            grup.appendChild(btn);
+          });
+
+          const targetWadah = item.kategori === 'berikutnya' ? wadahBerikutnya : wadahSekarang;
+          targetWadah.appendChild(grup);
+        });
+      }
+
+      // 3. Render form admin
+      function renderEditorAdmin() {
+        const p = appData.pengaturan;
+        document.getElementById('set-sekolah').value = p.sekolah;
+        document.getElementById('set-judul').value = p.judul;
+        document.getElementById('set-subjudul').value = p.subjudul;
+        document.getElementById('set-warna-utama').value = p.warnaUtama;
+        document.getElementById('set-warna-hero').value = p.warnaHero;
+
+        // Render preview logo di panel admin
+        const previewAdmin = document.getElementById('preview-logo-admin');
+        const btnHapusLogo = document.getElementById('btn-hapus-logo');
+        if (p.logo && p.logo.trim() !== '') {
+          previewAdmin.src = p.logo;
+          previewAdmin.style.display = 'block';
+          btnHapusLogo.style.display = 'inline-block';
+        } else {
+          previewAdmin.style.display = 'none';
+          btnHapusLogo.style.display = 'none';
+        }
+
+        const container = document.getElementById('daftar-editor-mapel');
+        container.innerHTML = '';
+
+        appData.jadwal.forEach((item, idxMapel) => {
+          const card =
