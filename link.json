@@ -1,11 +1,11 @@
 {
   "pengaturan": {
-    "sekolah": "SMP NEGERI CONTOH",
+    "sekolah": "SMPN 52 BEKASI",
     "judul": "PSAS Genap",
     "subjudul": "Penilaian Sumatif Akhir Semester",
     "warnaUtama": "#f37021",
     "warnaHero": "#fff4e0",
-    "logo": ""
+    "logo": "logo.png"
   },
   "jadwal": [
     {
